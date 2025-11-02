@@ -146,14 +146,21 @@ export class RealtimeChat {
       // Create and set local description
       const offer = await this.pc.createOffer();
       await this.pc.setLocalDescription(offer);
-      console.log("Created offer");
+      console.log("Created offer, waiting for ICE gathering to complete...");
+
+      await this.waitForIceGatheringComplete();
+
+      const localDescription = this.pc.localDescription;
+      if (!localDescription) {
+        throw new Error("Failed to obtain local description with ICE candidates");
+      }
 
       // Connect to OpenAI's Realtime API
       const baseUrl = "https://api.openai.com/v1/realtime";
       const model = "gpt-4o-realtime-preview-2024-12-17";
       const sdpResponse = await fetch(`${baseUrl}?model=${model}`, {
         method: "POST",
-        body: offer.sdp,
+        body: localDescription.sdp,
         headers: {
           Authorization: `Bearer ${EPHEMERAL_KEY}`,
           "Content-Type": "application/sdp"
@@ -204,5 +211,46 @@ export class RealtimeChat {
     this.recorder?.stop();
     this.dc?.close();
     this.pc?.close();
+  }
+
+  private waitForIceGatheringComplete(): Promise<void> {
+    if (!this.pc) {
+      return Promise.resolve();
+    }
+
+    if (this.pc.iceGatheringState === "complete") {
+      return Promise.resolve();
+    }
+
+    return new Promise((resolve) => {
+      let timeout: ReturnType<typeof setTimeout> | undefined;
+
+      const complete = () => {
+        if (timeout !== undefined) {
+          clearTimeout(timeout);
+        }
+        resolve();
+      };
+
+      const checkState = () => {
+        if (!this.pc) {
+          complete();
+          return;
+        }
+
+        if (this.pc.iceGatheringState === "complete") {
+          this.pc.removeEventListener("icegatheringstatechange", checkState);
+          complete();
+        }
+      };
+
+      timeout = setTimeout(() => {
+        this.pc?.removeEventListener("icegatheringstatechange", checkState);
+        complete();
+      }, 3000);
+
+      this.pc.addEventListener("icegatheringstatechange", checkState);
+      checkState();
+    });
   }
 }
