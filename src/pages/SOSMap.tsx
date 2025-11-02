@@ -88,6 +88,18 @@ export default function SOSMap() {
           </p>
         </div>
 
+        {/* Emergency AI Assistant Button */}
+        <div className="px-gutter py-4">
+          <Button
+            onClick={() => navigate('/emergency-ai-vet')}
+            className="w-full bg-danger hover:bg-danger/90 text-white"
+            size="lg"
+          >
+            <Phone className="w-5 h-5" />
+            Start Emergency AI Vet Assistant
+          </Button>
+        </div>
+
         {/* Map Placeholder */}
         <div className="h-64 bg-muted relative">
           <div className="absolute inset-0 flex items-center justify-center">
