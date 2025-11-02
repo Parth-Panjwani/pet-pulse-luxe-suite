@@ -34,10 +34,20 @@ export class RealtimeChat {
       // Create peer connection
       this.pc = new RTCPeerConnection();
 
+      // Ensure we can receive audio from the model
+      this.pc.addTransceiver("audio", { direction: "recvonly" });
+
+      // Configure audio element for autoplay on mobile
+      this.audioEl.muted = false;
+      // @ts-ignore - playsInline not in TS DOM typings in some targets
+      this.audioEl.playsInline = true;
+
       // Set up remote audio
       this.pc.ontrack = e => {
         console.log("Received remote audio track");
         this.audioEl.srcObject = e.streams[0];
+        // Try to play in case browser blocks autoplay until user gesture
+        this.audioEl.play().catch(() => {});
       };
 
       // Add local audio track
@@ -47,6 +57,9 @@ export class RealtimeChat {
 
       // Set up data channel
       this.dc = this.pc.createDataChannel("oai-events");
+      this.dc.onopen = () => {
+        console.log("Data channel open");
+      };
       
       let sessionConfigured = false;
       
@@ -98,6 +111,13 @@ export class RealtimeChat {
           // Kick off assistant greeting so users know it's connected
           this.dc?.send(JSON.stringify({ type: 'response.create' }));
           console.log("Requested initial assistant response");
+        }
+        // After user finishes speaking, ask the model to respond
+        if (event.type === 'conversation.item.input_audio_transcription.completed' || event.type === 'input_audio_buffer.speech_stopped') {
+          if (this.dc?.readyState === 'open') {
+            this.dc.send(JSON.stringify({ type: 'response.create' }));
+            console.log('Requested response after user speech');
+          }
         }
         
         this.onMessage(event);
