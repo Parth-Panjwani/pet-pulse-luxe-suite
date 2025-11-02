@@ -1,12 +1,20 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Plus, Check, ChevronRight, AlertCircle } from "lucide-react";
+import { Plus, Check, ChevronRight, AlertCircle, QrCode, User as UserIcon } from "lucide-react";
 import { AppLayout } from "@/components/AppLayout";
 import { cn } from "@/lib/utils";
 
+const userData = {
+  name: "John Doe",
+  email: "john.doe@email.com",
+  location: "New York, USA",
+  memberSince: "Jan 2024",
+  avatar: "👤",
+};
+
 const pets = [
-  { id: "1", name: "Buddy", age: "3 years", avatar: "🐕" },
-  { id: "2", name: "Whiskers", age: "2 years", avatar: "🐱" },
+  { id: "1", name: "Buddy", age: "3 years", breed: "Golden Retriever", avatar: "🐕" },
+  { id: "2", name: "Whiskers", age: "2 years", breed: "Persian Cat", avatar: "🐱" },
 ];
 
 const upcomingTasks = [
@@ -93,35 +101,72 @@ export default function Index() {
   return (
     <AppLayout>
       <div className="px-gutter py-6 space-y-section">
-        {/* Pet Switcher */}
-        <div className="flex gap-3 overflow-x-auto pb-2 -mx-gutter px-gutter scrollbar-hide">
-          {pets.map((pet) => (
+        {/* User Section */}
+        <div className="p-4 rounded-card bg-gradient-to-br from-primary/5 via-accent/5 to-primary/5 border border-primary/10">
+          <div className="flex items-center gap-4">
+            <div className="w-16 h-16 rounded-full bg-gradient-to-b from-primary/20 to-primary/10 border-2 border-primary flex items-center justify-center text-3xl flex-shrink-0">
+              {userData.avatar}
+            </div>
+            <div className="flex-1 min-w-0">
+              <h2 className="text-lg font-bold mb-0.5">{userData.name}</h2>
+              <p className="text-sm text-muted">{userData.email}</p>
+              <div className="flex items-center gap-3 mt-1">
+                <span className="text-xs text-muted">📍 {userData.location}</span>
+                <span className="text-xs text-muted">• Member since {userData.memberSince}</span>
+              </div>
+            </div>
             <button
-              key={pet.id}
-              onClick={() => setActivePet(pet.id)}
-              className={cn(
-                "flex-shrink-0 flex items-center gap-3 px-4 py-3 rounded-card border transition-all min-w-[140px]",
-                activePet === pet.id
-                  ? "bg-surface border-primary shadow-sm"
-                  : "bg-surface border-border"
-              )}
+              onClick={() => navigate("/profile")}
+              className="w-9 h-9 rounded-full border border-border bg-surface hover:bg-muted transition-colors flex items-center justify-center flex-shrink-0"
             >
-              <div className="w-12 h-12 rounded-full bg-gradient-to-b from-primary/20 to-primary/10 flex items-center justify-center text-2xl">
-                {pet.avatar}
-              </div>
-              <div className="text-left">
-                <p className="font-semibold text-sm">{pet.name}</p>
-                <p className="text-xs text-muted">{pet.age}</p>
-              </div>
+              <UserIcon className="w-5 h-5" />
             </button>
-          ))}
-          <button
-            onClick={() => navigate("/add-pet/step-1")}
-            className="flex-shrink-0 flex items-center justify-center gap-2 px-4 py-3 rounded-card border border-dashed border-border bg-surface hover:bg-muted transition-colors min-w-[120px]"
-          >
-            <Plus className="w-5 h-5 text-accent" />
-            <span className="text-sm font-medium text-accent">Add pet</span>
-          </button>
+          </div>
+        </div>
+
+        {/* Pets Grid */}
+        <div>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-xl font-bold">My Pets</h2>
+            <button
+              onClick={() => navigate("/add-pet/step-1")}
+              className="text-sm font-semibold text-accent flex items-center gap-1"
+            >
+              <Plus className="w-4 h-4" />
+              Add pet
+            </button>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            {pets.map((pet) => (
+              <button
+                key={pet.id}
+                onClick={() => setActivePet(pet.id)}
+                className={cn(
+                  "p-4 rounded-card border transition-all text-left",
+                  activePet === pet.id
+                    ? "bg-surface border-primary shadow-sm ring-2 ring-primary/20"
+                    : "bg-surface border-border hover:border-primary/50"
+                )}
+              >
+                <div className="w-16 h-16 mx-auto rounded-full bg-gradient-to-b from-primary/20 to-primary/10 flex items-center justify-center text-3xl mb-3">
+                  {pet.avatar}
+                </div>
+                <h3 className="font-semibold text-sm text-center mb-0.5">{pet.name}</h3>
+                <p className="text-xs text-muted text-center">{pet.breed}</p>
+                <p className="text-xs text-muted text-center">{pet.age}</p>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate(`/pet-id/${pet.id}`);
+                  }}
+                  className="mt-3 w-full h-8 rounded-input bg-accent/10 text-accent hover:bg-accent/20 transition-colors flex items-center justify-center gap-1 text-xs font-medium"
+                >
+                  <QrCode className="w-3 h-3" />
+                  Virtual ID
+                </button>
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Upcoming Tasks */}

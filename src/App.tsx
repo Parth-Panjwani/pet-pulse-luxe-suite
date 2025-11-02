@@ -11,6 +11,8 @@ import AddPetStep4 from "./pages/AddPetStep4";
 import Records from "./pages/Records";
 import Shop from "./pages/Shop";
 import Learn from "./pages/Learn";
+import ArticleDetail from "./pages/ArticleDetail";
+import PetVirtualID from "./pages/PetVirtualID";
 import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
 
@@ -31,6 +33,8 @@ const App = () => (
           <Route path="/records" element={<Records />} />
           <Route path="/shop" element={<Shop />} />
           <Route path="/learn" element={<Learn />} />
+          <Route path="/learn/:id" element={<ArticleDetail />} />
+          <Route path="/pet-id/:id" element={<PetVirtualID />} />
           <Route path="/profile" element={<Profile />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />

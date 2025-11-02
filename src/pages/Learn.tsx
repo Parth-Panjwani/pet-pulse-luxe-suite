@@ -1,4 +1,5 @@
 import { BookOpen, Clock } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { AppLayout } from "@/components/AppLayout";
 import { Chip } from "@/components/ui/chip";
 import { useState } from "react";
@@ -41,6 +42,7 @@ const articles = [
 ];
 
 export default function Learn() {
+  const navigate = useNavigate();
   const [selectedCategory, setSelectedCategory] = useState("All");
 
   const filteredArticles =
@@ -95,6 +97,7 @@ export default function Learn() {
           {filteredArticles.map((article) => (
             <button
               key={article.id}
+              onClick={() => navigate(`/learn/${article.id}`)}
               className="w-full flex gap-4 p-4 rounded-card bg-surface border border-border hover:border-accent transition-all text-left"
             >
               <div className="w-20 h-20 flex-shrink-0 rounded-input bg-primary/10 flex items-center justify-center text-3xl">
