@@ -10,6 +10,16 @@ export class RealtimeChat {
   constructor(private onMessage: (message: any) => void) {
     this.audioEl = document.createElement("audio");
     this.audioEl.autoplay = true;
+    this.audioEl.muted = false;
+    // @ts-ignore
+    this.audioEl.playsInline = true;
+    try {
+      if (typeof document !== 'undefined' && !document.body.contains(this.audioEl)) {
+        this.audioEl.style.display = 'none';
+        document.body.appendChild(this.audioEl);
+      }
+    } catch {}
+
   }
 
   async init() {
@@ -34,8 +44,8 @@ export class RealtimeChat {
       // Create peer connection
       this.pc = new RTCPeerConnection();
 
-      // Ensure we can receive audio from the model
-      this.pc.addTransceiver("audio", { direction: "recvonly" });
+      // Ensure we can send and receive audio with the model
+      this.pc.addTransceiver("audio", { direction: "sendrecv" });
 
       // Configure audio element for autoplay on mobile
       this.audioEl.muted = false;
@@ -109,8 +119,18 @@ export class RealtimeChat {
           console.log("Audio recording started");
 
           // Kick off assistant greeting so users know it's connected
+          this.dc?.send(JSON.stringify({
+            type: 'conversation.item.create',
+            item: {
+              type: 'message',
+              role: 'user',
+              content: [
+                { type: 'input_text', text: 'Please greet me briefly and ask me to describe my pet emergency.' }
+              ]
+            }
+          }));
           this.dc?.send(JSON.stringify({ type: 'response.create' }));
-          console.log("Requested initial assistant response");
+          console.log("Requested initial assistant greeting and response");
         }
         // After user finishes speaking, ask the model to respond
         if (event.type === 'conversation.item.input_audio_transcription.completed' || event.type === 'input_audio_buffer.speech_stopped') {
