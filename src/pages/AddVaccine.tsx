@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Plus, X } from "lucide-react";
 import { AppLayout } from "@/components/AppLayout";
 import { Button } from "@/components/ui/button-variants";
 import { InputField } from "@/components/ui/input-field";
@@ -18,24 +18,61 @@ const commonVaccines = [
   "FeLV",
 ];
 
+interface VaccineEntry {
+  id: string;
+  name: string;
+  date: string;
+  vet: string;
+  nextDue?: string;
+  notes?: string;
+}
+
 export default function AddVaccine() {
   const navigate = useNavigate();
   const [pet, setPet] = useState("1");
-  const [selectedVaccines, setSelectedVaccines] = useState<string[]>([]);
-  const [date, setDate] = useState("");
-  const [vet, setVet] = useState("");
-  const [notes, setNotes] = useState("");
+  const [customVaccine, setCustomVaccine] = useState("");
+  const [currentVaccine, setCurrentVaccine] = useState("");
+  const [currentDate, setCurrentDate] = useState("");
+  const [currentVet, setCurrentVet] = useState("");
+  const [currentNextDue, setCurrentNextDue] = useState("");
+  const [currentNotes, setCurrentNotes] = useState("");
+  const [entries, setEntries] = useState<VaccineEntry[]>([]);
 
-  const handleVaccineToggle = (vaccine: string) => {
-    if (selectedVaccines.includes(vaccine)) {
-      setSelectedVaccines(selectedVaccines.filter(v => v !== vaccine));
-    } else {
-      setSelectedVaccines([...selectedVaccines, vaccine]);
-    }
+  const handleVaccineSelect = (vaccine: string) => {
+    setCurrentVaccine(vaccine);
+    setCustomVaccine("");
+  };
+
+  const handleAddEntry = () => {
+    if (!currentVaccine && !customVaccine) return;
+    if (!currentDate || !currentVet) return;
+
+    const newEntry: VaccineEntry = {
+      id: Date.now().toString(),
+      name: currentVaccine || customVaccine,
+      date: currentDate,
+      vet: currentVet,
+      nextDue: currentNextDue || undefined,
+      notes: currentNotes || undefined,
+    };
+
+    setEntries([...entries, newEntry]);
+    
+    // Reset form
+    setCurrentVaccine("");
+    setCustomVaccine("");
+    setCurrentDate("");
+    setCurrentVet("");
+    setCurrentNextDue("");
+    setCurrentNotes("");
+  };
+
+  const handleRemoveEntry = (id: string) => {
+    setEntries(entries.filter(e => e.id !== id));
   };
 
   const handleSave = () => {
-    // Save vaccine record logic here
+    // Save all vaccine entries
     navigate("/records");
   };
 
@@ -53,7 +90,7 @@ export default function AddVaccine() {
           <div className="w-10" />
         </div>
 
-        <div className="space-y-section">
+        <div className="space-y-section pb-32">
           {/* Pet Selection */}
           <div>
             <label className="block text-sm font-semibold text-foreground mb-2">
@@ -70,51 +107,97 @@ export default function AddVaccine() {
             />
           </div>
 
+          {/* Added Entries */}
+          {entries.length > 0 && (
+            <div>
+              <label className="block text-sm font-semibold text-foreground mb-2">
+                Added Vaccines ({entries.length})
+              </label>
+              <div className="space-y-2">
+                {entries.map((entry) => (
+                  <div
+                    key={entry.id}
+                    className="flex items-start gap-3 p-3 rounded-input bg-primary/5 border border-primary/20"
+                  >
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-semibold text-foreground">
+                        {entry.name}
+                      </p>
+                      <p className="text-xs text-muted mt-0.5">
+                        {new Date(entry.date).toLocaleDateString()} • {entry.vet}
+                      </p>
+                      {entry.nextDue && (
+                        <p className="text-xs text-muted mt-0.5">
+                          Next due: {new Date(entry.nextDue).toLocaleDateString()}
+                        </p>
+                      )}
+                    </div>
+                    <button
+                      onClick={() => handleRemoveEntry(entry.id)}
+                      className="w-6 h-6 flex items-center justify-center rounded-full hover:bg-primary/10 transition-colors flex-shrink-0"
+                    >
+                      <X className="w-4 h-4 text-muted" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Select Vaccines */}
           <div>
             <label className="block text-sm font-semibold text-foreground mb-2">
-              Select vaccines administered
+              Select vaccine
             </label>
             <p className="text-xs text-muted mb-3">
-              Tap to select multiple vaccines
+              Tap a suggestion or enter custom name
             </p>
             <div className="flex flex-wrap gap-2">
               {commonVaccines.map((vaccine) => (
                 <Chip
                   key={vaccine}
-                  selected={selectedVaccines.includes(vaccine)}
-                  onClick={() => handleVaccineToggle(vaccine)}
+                  selected={currentVaccine === vaccine}
+                  onClick={() => handleVaccineSelect(vaccine)}
                 >
                   {vaccine}
                 </Chip>
               ))}
             </div>
-            {selectedVaccines.length > 0 && (
-              <div className="mt-3 p-3 rounded-input bg-primary/5 border border-primary/20">
-                <p className="text-xs font-semibold text-primary mb-1">
-                  Selected: {selectedVaccines.length} vaccine(s)
-                </p>
-                <p className="text-xs text-muted">
-                  {selectedVaccines.join(", ")}
-                </p>
-              </div>
-            )}
+            <div className="mt-3">
+              <InputField
+                placeholder="Or enter custom vaccine name..."
+                value={customVaccine}
+                onChange={(e) => {
+                  setCustomVaccine(e.target.value);
+                  setCurrentVaccine("");
+                }}
+              />
+            </div>
           </div>
 
           {/* Date Administered */}
           <InputField
             label="Date administered"
             type="date"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
+            value={currentDate}
+            onChange={(e) => setCurrentDate(e.target.value)}
           />
 
           {/* Veterinarian */}
           <InputField
             label="Veterinarian"
             placeholder="e.g., Dr. Sarah Johnson"
-            value={vet}
-            onChange={(e) => setVet(e.target.value)}
+            value={currentVet}
+            onChange={(e) => setCurrentVet(e.target.value)}
+          />
+
+          {/* Next Due Date */}
+          <InputField
+            label="Next due date (optional)"
+            type="date"
+            value={currentNextDue}
+            onChange={(e) => setCurrentNextDue(e.target.value)}
+            helper="Set a reminder for the next dose"
           />
 
           {/* Notes */}
@@ -123,25 +206,36 @@ export default function AddVaccine() {
               Notes (optional)
             </label>
             <textarea
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
+              value={currentNotes}
+              onChange={(e) => setCurrentNotes(e.target.value)}
               placeholder="Any additional information..."
               className="w-full h-24 px-4 py-3 rounded-input border border-input bg-surface text-base placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:border-accent resize-none"
             />
           </div>
+
+          {/* Add Entry Button */}
+          <Button
+            variant="secondary"
+            onClick={handleAddEntry}
+            disabled={(!currentVaccine && !customVaccine) || !currentDate || !currentVet}
+            className="w-full"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Add Entry
+          </Button>
         </div>
 
         {/* Footer Buttons */}
-        <div className="fixed bottom-6 left-0 right-0 px-gutter max-w-md mx-auto flex gap-3">
+        <div className="fixed bottom-6 left-0 right-0 px-gutter max-w-md mx-auto flex gap-3 bg-background/95 backdrop-blur-sm py-3">
           <Button variant="ghost" onClick={() => navigate(-1)}>
             Cancel
           </Button>
           <Button 
             className="flex-1" 
             onClick={handleSave}
-            disabled={selectedVaccines.length === 0 || !date || !vet}
+            disabled={entries.length === 0}
           >
-            Save {selectedVaccines.length > 0 ? `(${selectedVaccines.length})` : ""}
+            Save All ({entries.length})
           </Button>
         </div>
       </div>

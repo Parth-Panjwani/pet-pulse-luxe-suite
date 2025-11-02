@@ -22,6 +22,8 @@ import SOSMap from "./pages/SOSMap";
 import SearchAppointments from "./pages/SearchAppointments";
 import BookAppointment from "./pages/BookAppointment";
 import AppointmentConfirmation from "./pages/AppointmentConfirmation";
+import Reminders from "./pages/Reminders";
+import AddReminder from "./pages/AddReminder";
 import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
 
@@ -53,6 +55,8 @@ const App = () => (
           <Route path="/appointments/search" element={<SearchAppointments />} />
           <Route path="/appointments/book/:vetId" element={<BookAppointment />} />
           <Route path="/appointments/confirmation" element={<AppointmentConfirmation />} />
+          <Route path="/reminders" element={<Reminders />} />
+          <Route path="/reminders/add" element={<AddReminder />} />
           <Route path="/profile" element={<Profile />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />

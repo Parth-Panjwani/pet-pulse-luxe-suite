@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Plus, Check, ChevronRight, AlertCircle, QrCode, User as UserIcon } from "lucide-react";
+import { Plus, Check, ChevronRight, AlertCircle, QrCode, User as UserIcon, Bell } from "lucide-react";
 import { AppLayout } from "@/components/AppLayout";
 import { cn } from "@/lib/utils";
 
@@ -109,12 +109,21 @@ export default function Index() {
               <h2 className="text-xl font-bold">Hello, {userData.name.split(' ')[0]}!</h2>
             </div>
           </div>
-          <button
-            onClick={() => navigate("/profile")}
-            className="w-10 h-10 rounded-full border border-border bg-surface hover:bg-muted transition-colors flex items-center justify-center flex-shrink-0"
-          >
-            <UserIcon className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => navigate("/reminders")}
+              className="relative w-10 h-10 rounded-full border border-border bg-surface hover:bg-muted transition-colors flex items-center justify-center flex-shrink-0"
+            >
+              <Bell className="w-5 h-5" />
+              <span className="absolute top-1 right-1 w-2 h-2 bg-danger rounded-full"></span>
+            </button>
+            <button
+              onClick={() => navigate("/profile")}
+              className="w-10 h-10 rounded-full border border-border bg-surface hover:bg-muted transition-colors flex items-center justify-center flex-shrink-0"
+            >
+              <UserIcon className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         {/* Pets Grid */}
