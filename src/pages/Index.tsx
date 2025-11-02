@@ -3,82 +3,74 @@ import { useNavigate } from "react-router-dom";
 import { Plus, Check, ChevronRight, AlertCircle, QrCode, User as UserIcon, Bell } from "lucide-react";
 import { AppLayout } from "@/components/AppLayout";
 import { cn } from "@/lib/utils";
-
 const userData = {
   name: "John Doe",
   email: "john.doe@email.com",
   location: "New York, USA",
   memberSince: "Jan 2024",
-  avatar: "👤",
+  avatar: "👤"
 };
-
-const pets = [
-  { id: "1", name: "Buddy", age: "3 years", breed: "Golden Retriever", avatar: "🐕" },
-  { id: "2", name: "Whiskers", age: "2 years", breed: "Persian Cat", avatar: "🐱" },
-];
-
-const upcomingTasks = [
-  {
-    id: "1",
-    title: "Rabies vaccination",
-    pet: "Buddy",
-    due: "Due in 5 days",
-    icon: "💉",
-  },
-  {
-    id: "2",
-    title: "Flea treatment",
-    pet: "Whiskers",
-    due: "Due tomorrow",
-    icon: "💊",
-  },
-  {
-    id: "3",
-    title: "Annual checkup",
-    pet: "Buddy",
-    due: "Due in 2 weeks",
-    icon: "🏥",
-  },
-];
-
-const recentUpdates = [
-  {
-    id: "1",
-    date: "Today",
-    title: "Weight recorded",
-    pet: "Buddy",
-    detail: "24.5 kg",
-  },
-  {
-    id: "2",
-    date: "Yesterday",
-    title: "Vaccination completed",
-    pet: "Whiskers",
-    detail: "FVRCP booster",
-  },
-];
-
-const suggestions = [
-  {
-    id: "1",
-    title: "Premium food options",
-    description: "Based on Buddy's age and breed",
-    image: "🍖",
-  },
-  {
-    id: "2",
-    title: "Training tips",
-    description: "Interactive games for cats",
-    image: "🎾",
-  },
-];
-
+const pets = [{
+  id: "1",
+  name: "Buddy",
+  age: "3 years",
+  breed: "Golden Retriever",
+  avatar: "🐕"
+}, {
+  id: "2",
+  name: "Whiskers",
+  age: "2 years",
+  breed: "Persian Cat",
+  avatar: "🐱"
+}];
+const upcomingTasks = [{
+  id: "1",
+  title: "Rabies vaccination",
+  pet: "Buddy",
+  due: "Due in 5 days",
+  icon: "💉"
+}, {
+  id: "2",
+  title: "Flea treatment",
+  pet: "Whiskers",
+  due: "Due tomorrow",
+  icon: "💊"
+}, {
+  id: "3",
+  title: "Annual checkup",
+  pet: "Buddy",
+  due: "Due in 2 weeks",
+  icon: "🏥"
+}];
+const recentUpdates = [{
+  id: "1",
+  date: "Today",
+  title: "Weight recorded",
+  pet: "Buddy",
+  detail: "24.5 kg"
+}, {
+  id: "2",
+  date: "Yesterday",
+  title: "Vaccination completed",
+  pet: "Whiskers",
+  detail: "FVRCP booster"
+}];
+const suggestions = [{
+  id: "1",
+  title: "Premium food options",
+  description: "Based on Buddy's age and breed",
+  image: "🍖"
+}, {
+  id: "2",
+  title: "Training tips",
+  description: "Interactive games for cats",
+  image: "🎾"
+}];
 export default function Index() {
   const navigate = useNavigate();
   const [activePet, setActivePet] = useState("1");
   const [sosPressed, setSosPressed] = useState(false);
   const [sosTimer, setSosTimer] = useState<NodeJS.Timeout | null>(null);
-
   const handleSOSPress = () => {
     setSosPressed(true);
     const timer = setTimeout(() => {
@@ -87,7 +79,6 @@ export default function Index() {
     }, 2000);
     setSosTimer(timer);
   };
-
   const handleSOSRelease = () => {
     if (sosTimer) {
       clearTimeout(sosTimer);
@@ -95,9 +86,7 @@ export default function Index() {
     }
     setSosPressed(false);
   };
-
-  return (
-    <AppLayout>
+  return <AppLayout>
       <div className="px-gutter py-6 space-y-section">
         {/* User Section */}
         <div className="flex items-center justify-between">
@@ -110,18 +99,12 @@ export default function Index() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <button
-              onClick={() => navigate("/reminders")}
-              className="relative w-10 h-10 rounded-full border border-border bg-surface hover:bg-muted transition-colors flex items-center justify-center flex-shrink-0"
-            >
+            <button onClick={() => navigate("/reminders")} className="relative w-10 h-10 rounded-full border border-border bg-surface hover:bg-muted transition-colors flex items-center justify-center flex-shrink-0">
               <Bell className="w-5 h-5" />
               <span className="absolute top-1 right-1 w-2 h-2 bg-danger rounded-full"></span>
             </button>
-            <button
-              onClick={() => navigate("/profile")}
-              className="w-10 h-10 rounded-full border border-border bg-surface hover:bg-muted transition-colors flex items-center justify-center flex-shrink-0"
-            >
-              <UserIcon className="w-5 h-5" />
+            <button onClick={() => navigate("/profile")} className="w-10 h-10 rounded-full border border-border bg-surface hover:bg-muted transition-colors flex items-center justify-center flex-shrink-0">
+              
             </button>
           </div>
         </div>
@@ -130,44 +113,27 @@ export default function Index() {
         <div>
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-bold">My Pets</h2>
-            <button
-              onClick={() => navigate("/add-pet/step-1")}
-              className="text-sm font-semibold text-accent flex items-center gap-1"
-            >
+            <button onClick={() => navigate("/add-pet/step-1")} className="text-sm font-semibold text-accent flex items-center gap-1">
               <Plus className="w-4 h-4" />
               Add pet
             </button>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            {pets.map((pet) => (
-              <button
-                key={pet.id}
-                onClick={() => setActivePet(pet.id)}
-                className={cn(
-                  "p-4 rounded-card border transition-all text-left",
-                  activePet === pet.id
-                    ? "bg-surface border-primary shadow-sm ring-2 ring-primary/20"
-                    : "bg-surface border-border hover:border-primary/50"
-                )}
-              >
+            {pets.map(pet => <button key={pet.id} onClick={() => setActivePet(pet.id)} className={cn("p-4 rounded-card border transition-all text-left", activePet === pet.id ? "bg-surface border-primary shadow-sm ring-2 ring-primary/20" : "bg-surface border-border hover:border-primary/50")}>
                 <div className="w-16 h-16 mx-auto rounded-full bg-gradient-to-b from-primary/20 to-primary/10 flex items-center justify-center text-3xl mb-3">
                   {pet.avatar}
                 </div>
                 <h3 className="font-semibold text-sm text-center mb-0.5">{pet.name}</h3>
                 <p className="text-xs text-muted text-center">{pet.breed}</p>
                 <p className="text-xs text-muted text-center">{pet.age}</p>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    navigate(`/pet-id/${pet.id}`);
-                  }}
-                  className="mt-3 w-full h-8 rounded-input bg-accent/10 text-accent hover:bg-accent/20 transition-colors flex items-center justify-center gap-1 text-xs font-medium"
-                >
+                <button onClick={e => {
+              e.stopPropagation();
+              navigate(`/pet-id/${pet.id}`);
+            }} className="mt-3 w-full h-8 rounded-input bg-accent/10 text-accent hover:bg-accent/20 transition-colors flex items-center justify-center gap-1 text-xs font-medium">
                   <QrCode className="w-3 h-3" />
                   Virtual ID
                 </button>
-              </button>
-            ))}
+              </button>)}
           </div>
         </div>
 
@@ -175,21 +141,13 @@ export default function Index() {
         <section>
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-bold">Upcoming tasks</h2>
-            <button
-              onClick={() => navigate("/tasks/add")}
-              className="text-sm font-semibold text-accent flex items-center gap-1"
-            >
+            <button onClick={() => navigate("/tasks/add")} className="text-sm font-semibold text-accent flex items-center gap-1">
               <Plus className="w-4 h-4" />
               Add task
             </button>
           </div>
           <div className="space-y-3">
-            {upcomingTasks.map((task) => (
-              <div
-                key={task.id}
-                onClick={() => navigate(`/tasks/edit/${task.id}`)}
-                className="flex items-center gap-4 p-4 rounded-card bg-surface border border-border cursor-pointer hover:border-primary/50 transition-colors"
-              >
+            {upcomingTasks.map(task => <div key={task.id} onClick={() => navigate(`/tasks/edit/${task.id}`)} className="flex items-center gap-4 p-4 rounded-card bg-surface border border-border cursor-pointer hover:border-primary/50 transition-colors">
                 <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-xl">
                   {task.icon}
                 </div>
@@ -201,18 +159,14 @@ export default function Index() {
                   <span className="text-xs text-danger font-medium">
                     {task.due}
                   </span>
-                  <button 
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      // Mark as complete
-                    }}
-                    className="w-6 h-6 rounded-full border-2 border-border hover:border-success hover:bg-success/10 transition-colors"
-                  >
+                  <button onClick={e => {
+                e.stopPropagation();
+                // Mark as complete
+              }} className="w-6 h-6 rounded-full border-2 border-border hover:border-success hover:bg-success/10 transition-colors">
                     <Check className="w-4 h-4 text-success opacity-0 hover:opacity-100 mx-auto" />
                   </button>
                 </div>
-              </div>
-            ))}
+              </div>)}
           </div>
         </section>
 
@@ -220,8 +174,7 @@ export default function Index() {
         <section>
           <h2 className="text-xl font-bold mb-4">Recent updates</h2>
           <div className="space-y-3">
-            {recentUpdates.map((update) => (
-              <div key={update.id} className="flex gap-3">
+            {recentUpdates.map(update => <div key={update.id} className="flex gap-3">
                 <div className="flex flex-col items-center">
                   <div className="w-2 h-2 rounded-full bg-accent" />
                   <div className="w-px h-full bg-divider" />
@@ -233,8 +186,7 @@ export default function Index() {
                     {update.pet} • {update.detail}
                   </p>
                 </div>
-              </div>
-            ))}
+              </div>)}
           </div>
         </section>
 
@@ -242,20 +194,14 @@ export default function Index() {
         <section>
           <h2 className="text-xl font-bold mb-4">Quick actions</h2>
           <div className="grid grid-cols-2 gap-3">
-            <button
-              onClick={() => navigate("/appointments/search")}
-              className="p-4 rounded-card bg-accent/5 border border-accent/20 hover:border-accent transition-all text-left"
-            >
+            <button onClick={() => navigate("/appointments/search")} className="p-4 rounded-card bg-accent/5 border border-accent/20 hover:border-accent transition-all text-left">
               <div className="w-12 h-12 rounded-full bg-accent/10 flex items-center justify-center mb-3">
                 <span className="text-2xl">🏥</span>
               </div>
               <h3 className="font-semibold text-sm mb-1">Book Appointment</h3>
               <p className="text-xs text-muted">Find & book with vets</p>
             </button>
-            <button
-              onClick={() => navigate("/records/add-vaccine")}
-              className="p-4 rounded-card bg-primary/5 border border-primary/20 hover:border-primary transition-all text-left"
-            >
+            <button onClick={() => navigate("/records/add-vaccine")} className="p-4 rounded-card bg-primary/5 border border-primary/20 hover:border-primary transition-all text-left">
               <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-3">
                 <span className="text-2xl">💉</span>
               </div>
@@ -269,11 +215,7 @@ export default function Index() {
         <section>
           <h2 className="text-xl font-bold mb-4">Suggested for you</h2>
           <div className="flex gap-3 overflow-x-auto pb-2 -mx-gutter px-gutter scrollbar-hide">
-            {suggestions.map((suggestion) => (
-              <button
-                key={suggestion.id}
-                className="flex-shrink-0 w-64 p-4 rounded-card bg-surface border border-border hover:border-accent transition-all text-left"
-              >
+            {suggestions.map(suggestion => <button key={suggestion.id} className="flex-shrink-0 w-64 p-4 rounded-card bg-surface border border-border hover:border-accent transition-all text-left">
                 <div className="w-16 h-16 rounded-input bg-primary/10 flex items-center justify-center text-3xl mb-3">
                   {suggestion.image}
                 </div>
@@ -282,8 +224,7 @@ export default function Index() {
                 <div className="flex items-center text-accent text-xs font-medium">
                   See options <ChevronRight className="w-3 h-3 ml-1" />
                 </div>
-              </button>
-            ))}
+              </button>)}
           </div>
         </section>
 
@@ -292,26 +233,10 @@ export default function Index() {
       </div>
 
       {/* SOS Button */}
-      <button
-        onMouseDown={handleSOSPress}
-        onMouseUp={handleSOSRelease}
-        onMouseLeave={handleSOSRelease}
-        onTouchStart={handleSOSPress}
-        onTouchEnd={handleSOSRelease}
-        className={cn(
-          "fixed bottom-24 right-6 w-16 h-16 rounded-full bg-danger text-white float-elevated flex items-center justify-center font-bold text-sm transition-all z-40",
-          sosPressed && "scale-110"
-        )}
-        style={{
-          background: sosPressed
-            ? `conic-gradient(hsl(var(--success)) ${
-                (Date.now() % 2000) / 20
-              }%, hsl(var(--danger)) 0%)`
-            : "hsl(var(--danger))",
-        }}
-      >
+      <button onMouseDown={handleSOSPress} onMouseUp={handleSOSRelease} onMouseLeave={handleSOSRelease} onTouchStart={handleSOSPress} onTouchEnd={handleSOSRelease} className={cn("fixed bottom-24 right-6 w-16 h-16 rounded-full bg-danger text-white float-elevated flex items-center justify-center font-bold text-sm transition-all z-40", sosPressed && "scale-110")} style={{
+      background: sosPressed ? `conic-gradient(hsl(var(--success)) ${Date.now() % 2000 / 20}%, hsl(var(--danger)) 0%)` : "hsl(var(--danger))"
+    }}>
         <AlertCircle className="w-8 h-8" />
       </button>
-    </AppLayout>
-  );
+    </AppLayout>;
 }
