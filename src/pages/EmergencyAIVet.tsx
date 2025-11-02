@@ -40,6 +40,15 @@ export default function EmergencyAIVet() {
       setTranscript(prev => [...prev, 'You: ' + event.transcript]);
     }
     
+    // Handle transcription failures gracefully
+    if (event.type === 'transcription_rate_limit' || event.type === 'transcription_error') {
+      toast({
+        title: "Transcription Note",
+        description: event.message || "Audio conversation continues even if transcription fails.",
+        variant: "default",
+      });
+    }
+    
     // Log all events for debugging
     if (event.type === 'session.created') {
       console.log('Session created successfully');

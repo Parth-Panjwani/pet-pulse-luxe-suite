@@ -1,8 +1,14 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { ArrowLeft, Share2, Download, QrCode as QrCodeIcon, Copy } from "lucide-react";
+import { ArrowLeft, Share2, Download, Copy } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { AppLayout } from "@/components/AppLayout";
 import { Button } from "@/components/ui/button-variants";
+import {
+  Accordion,
+  AccordionItem,
+  AccordionTrigger,
+  AccordionContent,
+} from "@/components/ui/accordion";
 import { useState } from "react";
 
 // Mock pet data - in real app this would come from API/database
@@ -28,7 +34,11 @@ const petsData: Record<string, any> = {
     vaccinations: [
       { name: "Rabies", date: "March 15, 2024", nextDue: "March 15, 2025" },
       { name: "DHPP", date: "February 28, 2024", nextDue: "February 28, 2025" },
-      { name: "Bordetella", date: "January 10, 2024", nextDue: "January 10, 2025" },
+      {
+        name: "Bordetella",
+        date: "January 10, 2024",
+        nextDue: "January 10, 2025",
+      },
     ],
     allergies: ["Chicken", "Pollen"],
     medications: ["Flea treatment (monthly)"],
@@ -63,7 +73,11 @@ const petsData: Record<string, any> = {
       address: "123 Main St, New York, NY 10001",
     },
     vaccinations: [
-      { name: "FVRCP", date: "February 28, 2024", nextDue: "February 28, 2025" },
+      {
+        name: "FVRCP",
+        date: "February 28, 2024",
+        nextDue: "February 28, 2025",
+      },
       { name: "Rabies", date: "January 15, 2024", nextDue: "January 15, 2025" },
     ],
     allergies: ["Dairy"],
@@ -86,7 +100,7 @@ export default function PetVirtualID() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
-  
+
   const pet = id ? petsData[id] : null;
   const shareableUrl = `${window.location.origin}/pet-id/${id}`;
 
@@ -111,8 +125,8 @@ export default function PetVirtualID() {
           text: `View ${pet.name}'s complete pet profile and medical information`,
           url: shareableUrl,
         });
-      } catch (err) {
-        console.log("Share cancelled");
+      } catch {
+        // Share cancelled
       }
     } else {
       handleCopyLink();
@@ -180,12 +194,14 @@ export default function PetVirtualID() {
               </div>
               <div className="flex-1">
                 <h2 className="text-2xl font-bold mb-1">{pet.name}</h2>
-                <p className="text-sm text-muted">{pet.breed} • {pet.age}</p>
+                <p className="text-sm text-muted">
+                  {pet.breed} • {pet.age}
+                </p>
               </div>
             </div>
           </div>
 
-          {/* QR Code Section */}
+          {/* QR Code */}
           <div className="p-6 rounded-card bg-surface border border-border text-center">
             <div className="flex justify-center mb-4">
               <div className="p-4 bg-white rounded-input border-2 border-primary/20">
@@ -200,10 +216,15 @@ export default function PetVirtualID() {
             </div>
             <h3 className="font-semibold mb-2">Scan to view profile</h3>
             <p className="text-sm text-muted mb-4">
-              Share this QR code with your vet, pet sitters, or emergency contacts
+              Share this QR code with your vet, pet sitters, or emergency
+              contacts
             </p>
             <div className="flex gap-2">
-              <Button variant="secondary" onClick={handleDownloadQR} className="flex-1">
+              <Button
+                variant="secondary"
+                onClick={handleDownloadQR}
+                className="flex-1"
+              >
                 <Download className="w-4 h-4" />
                 Download QR
               </Button>
@@ -218,7 +239,9 @@ export default function PetVirtualID() {
             </div>
           </div>
 
-          {/* Basic Information */}
+          {/* ===== FLOW STARTS HERE ===== */}
+
+          {/* 1) Basic Information (always open) */}
           <div className="p-4 rounded-card bg-surface border border-border">
             <h3 className="font-bold text-lg mb-4">Basic Information</h3>
             <div className="grid grid-cols-2 gap-4">
@@ -231,87 +254,134 @@ export default function PetVirtualID() {
             </div>
           </div>
 
-          {/* Owner Information */}
-          <div className="p-4 rounded-card bg-surface border border-border">
-            <h3 className="font-bold text-lg mb-4">Owner Information</h3>
-            <div className="space-y-3">
-              <InfoItem label="Name" value={pet.owner.name} />
-              <InfoItem label="Phone" value={pet.owner.phone} />
-              <InfoItem label="Email" value={pet.owner.email} />
-              <InfoItem label="Address" value={pet.owner.address} />
-            </div>
-          </div>
-
-          {/* Vaccinations */}
-          <div className="p-4 rounded-card bg-surface border border-border">
-            <h3 className="font-bold text-lg mb-4">Vaccination Records</h3>
-            <div className="space-y-3">
-              {pet.vaccinations.map((vax: any, index: number) => (
-                <div key={index} className="p-3 rounded-input bg-accent/5 border border-accent/20">
-                  <p className="font-semibold text-sm">{vax.name}</p>
-                  <p className="text-xs text-muted">Last: {vax.date}</p>
-                  <p className="text-xs text-muted">Next due: {vax.nextDue}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Medical Information */}
-          <div className="p-4 rounded-card bg-surface border border-border">
-            <h3 className="font-bold text-lg mb-4">Medical Information</h3>
-            <div className="space-y-4">
-              <div>
-                <p className="text-sm font-semibold mb-2">Known Allergies</p>
-                <div className="flex flex-wrap gap-2">
-                  {pet.allergies.length > 0 ? (
-                    pet.allergies.map((allergy: string, index: number) => (
-                      <span
+          {/* 2) Medical (Vaccination Records included) */}
+          <Accordion
+            type="single"
+            collapsible
+            className="rounded-card border border-border bg-surface"
+          >
+            <AccordionItem value="medical">
+              <AccordionTrigger className="px-4 py-3 text-left">
+                <span className="text-lg font-bold">Medical Information</span>
+              </AccordionTrigger>
+              <AccordionContent className="px-4 pb-4 pt-0">
+                {/* Vaccinations */}
+                <div className="mt-3">
+                  <h4 className="font-semibold mb-3">Vaccination Records</h4>
+                  <div className="space-y-3">
+                    {pet.vaccinations.map((vax: any, index: number) => (
+                      <div
                         key={index}
-                        className="px-3 py-1 rounded-pill bg-danger/10 text-danger text-xs font-medium"
+                        className="p-3 rounded-input bg-accent/5 border border-accent/20"
                       >
-                        {allergy}
-                      </span>
+                        <p className="font-semibold text-sm">{vax.name}</p>
+                        <p className="text-xs text-muted">Last: {vax.date}</p>
+                        <p className="text-xs text-muted">
+                          Next due: {vax.nextDue}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Allergies */}
+                <div className="mt-6">
+                  <h4 className="font-semibold mb-2">Known Allergies</h4>
+                  <div className="flex flex-wrap gap-2">
+                    {pet.allergies?.length > 0 ? (
+                      pet.allergies.map((allergy: string, i: number) => (
+                        <span
+                          key={i}
+                          className="px-3 py-1 rounded-pill bg-danger/10 text-danger text-xs font-medium"
+                        >
+                          {allergy}
+                        </span>
+                      ))
+                    ) : (
+                      <span className="text-sm text-muted">None reported</span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Medications */}
+                <div className="mt-6">
+                  <h4 className="font-semibold mb-2">Current Medications</h4>
+                  {pet.medications?.length > 0 ? (
+                    pet.medications.map((med: string, i: number) => (
+                      <p key={i} className="text-sm text-text-body">
+                        • {med}
+                      </p>
                     ))
                   ) : (
-                    <span className="text-sm text-muted">None reported</span>
+                    <span className="text-sm text-muted">None</span>
                   )}
                 </div>
-              </div>
-              <div>
-                <p className="text-sm font-semibold mb-2">Current Medications</p>
-                {pet.medications.length > 0 ? (
-                  pet.medications.map((med: string, index: number) => (
-                    <p key={index} className="text-sm text-text-body">
-                      • {med}
-                    </p>
-                  ))
-                ) : (
-                  <span className="text-sm text-muted">None</span>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
+
+          {/* 3) Owner Information */}
+          <Accordion
+            type="single"
+            collapsible
+            className="rounded-card border border-border bg-surface"
+          >
+            <AccordionItem value="owner">
+              <AccordionTrigger className="px-4 py-3 text-left">
+                <span className="text-lg font-bold">Owner Information</span>
+              </AccordionTrigger>
+              <AccordionContent className="px-4 pb-4 pt-0">
+                <div className="space-y-3">
+                  <InfoItem label="Name" value={pet.owner.name} />
+                  <InfoItem label="Phone" value={pet.owner.phone} />
+                  <InfoItem label="Email" value={pet.owner.email} />
+                  <InfoItem label="Address" value={pet.owner.address} />
+                </div>
+
+                {/* Optional: Emergency Contact grouped here */}
+                {pet.emergencyContact && (
+                  <div className="mt-6">
+                    <h4 className="font-semibold mb-2">Emergency Contact</h4>
+                    <div className="grid grid-cols-2 gap-4">
+                      <InfoItem
+                        label="Name"
+                        value={pet.emergencyContact.name}
+                      />
+                      <InfoItem
+                        label="Relation"
+                        value={pet.emergencyContact.relation}
+                      />
+                      <InfoItem
+                        label="Phone"
+                        value={pet.emergencyContact.phone}
+                      />
+                    </div>
+                  </div>
                 )}
-              </div>
-            </div>
-          </div>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
 
-          {/* Veterinarian Information */}
-          <div className="p-4 rounded-card bg-surface border border-border">
-            <h3 className="font-bold text-lg mb-4">Veterinarian</h3>
-            <div className="space-y-3">
-              <InfoItem label="Vet Name" value={pet.vetInfo.name} />
-              <InfoItem label="Clinic" value={pet.vetInfo.clinic} />
-              <InfoItem label="Phone" value={pet.vetInfo.phone} />
-              <InfoItem label="Address" value={pet.vetInfo.address} />
-            </div>
-          </div>
-
-          {/* Emergency Contact */}
-          <div className="p-4 rounded-card bg-surface border border-border">
-            <h3 className="font-bold text-lg mb-4">Emergency Contact</h3>
-            <div className="space-y-3">
-              <InfoItem label="Name" value={pet.emergencyContact.name} />
-              <InfoItem label="Relation" value={pet.emergencyContact.relation} />
-              <InfoItem label="Phone" value={pet.emergencyContact.phone} />
-            </div>
-          </div>
+          {/* 4) Veterinarian */}
+          <Accordion
+            type="single"
+            collapsible
+            className="rounded-card border border-border bg-surface"
+          >
+            <AccordionItem value="vet">
+              <AccordionTrigger className="px-4 py-3 text-left">
+                <span className="text-lg font-bold">Veterinarian</span>
+              </AccordionTrigger>
+              <AccordionContent className="px-4 pb-4 pt-0">
+                <div className="space-y-3">
+                  <InfoItem label="Vet Name" value={pet.vetInfo.name} />
+                  <InfoItem label="Clinic" value={pet.vetInfo.clinic} />
+                  <InfoItem label="Phone" value={pet.vetInfo.phone} />
+                  <InfoItem label="Address" value={pet.vetInfo.address} />
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
 
           <div className="h-8" />
         </div>

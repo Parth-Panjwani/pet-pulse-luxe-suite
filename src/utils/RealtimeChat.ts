@@ -77,6 +77,27 @@ export class RealtimeChat {
         const event = JSON.parse(e.data);
         console.log("Received event:", event.type);
         
+        // Handle transcription failures gracefully
+        if (event.type === 'conversation.item.input_audio_transcription.failed') {
+          console.warn("Transcription failed:", event.error);
+          const errorMsg = event.error?.message || 'Unknown transcription error';
+          
+          // If rate limited, notify but continue - user can still speak
+          if (errorMsg.includes('429')) {
+            console.warn("Rate limit hit on transcription, but continuing conversation...");
+            this.onMessage({
+              type: 'transcription_rate_limit',
+              message: 'Transcription temporarily unavailable due to rate limits, but audio conversation continues.'
+            });
+          } else {
+            // For other errors, notify user but continue
+            this.onMessage({
+              type: 'transcription_error',
+              message: 'Audio transcription failed, but audio conversation continues.'
+            });
+          }
+        }
+        
         // Send session configuration after session is created
         if (event.type === 'session.created' && !sessionConfigured) {
           console.log("Session created, sending configuration...");
