@@ -82,10 +82,8 @@ export default function Index() {
   const handleSOSPress = () => {
     setSosPressed(true);
     const timer = setTimeout(() => {
-      // Trigger SOS action
       setSosPressed(false);
-      // Open bottom sheet (simplified for now)
-      alert("SOS triggered! Emergency services contacted.");
+      navigate("/sos");
     }, 2000);
     setSosTimer(timer);
   };
@@ -231,6 +229,33 @@ export default function Index() {
           </div>
         </section>
 
+        {/* Quick Actions */}
+        <section>
+          <h2 className="text-xl font-bold mb-4">Quick actions</h2>
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              onClick={() => navigate("/appointments/search")}
+              className="p-4 rounded-card bg-accent/5 border border-accent/20 hover:border-accent transition-all text-left"
+            >
+              <div className="w-12 h-12 rounded-full bg-accent/10 flex items-center justify-center mb-3">
+                <span className="text-2xl">🏥</span>
+              </div>
+              <h3 className="font-semibold text-sm mb-1">Book Appointment</h3>
+              <p className="text-xs text-muted">Find & book with vets</p>
+            </button>
+            <button
+              onClick={() => navigate("/records/add-vaccine")}
+              className="p-4 rounded-card bg-primary/5 border border-primary/20 hover:border-primary transition-all text-left"
+            >
+              <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-3">
+                <span className="text-2xl">💉</span>
+              </div>
+              <h3 className="font-semibold text-sm mb-1">Add Vaccination</h3>
+              <p className="text-xs text-muted">Record new vaccine</p>
+            </button>
+          </div>
+        </section>
+
         {/* Suggestions */}
         <section>
           <h2 className="text-xl font-bold mb-4">Suggested for you</h2>
@@ -259,11 +284,6 @@ export default function Index() {
 
       {/* SOS Button */}
       <button
-        onClick={() => {
-          if (sosPressed) {
-            navigate("/sos");
-          }
-        }}
         onMouseDown={handleSOSPress}
         onMouseUp={handleSOSRelease}
         onMouseLeave={handleSOSRelease}

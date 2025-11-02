@@ -19,6 +19,7 @@ import Learn from "./pages/Learn";
 import ArticleDetail from "./pages/ArticleDetail";
 import PetVirtualID from "./pages/PetVirtualID";
 import SOSMap from "./pages/SOSMap";
+import SearchAppointments from "./pages/SearchAppointments";
 import BookAppointment from "./pages/BookAppointment";
 import AppointmentConfirmation from "./pages/AppointmentConfirmation";
 import Profile from "./pages/Profile";
@@ -49,6 +50,7 @@ const App = () => (
           <Route path="/learn/:id" element={<ArticleDetail />} />
           <Route path="/pet-id/:id" element={<PetVirtualID />} />
           <Route path="/sos" element={<SOSMap />} />
+          <Route path="/appointments/search" element={<SearchAppointments />} />
           <Route path="/appointments/book/:vetId" element={<BookAppointment />} />
           <Route path="/appointments/confirmation" element={<AppointmentConfirmation />} />
           <Route path="/profile" element={<Profile />} />

@@ -21,17 +21,17 @@ const commonVaccines = [
 export default function AddVaccine() {
   const navigate = useNavigate();
   const [pet, setPet] = useState("1");
-  const [vaccineName, setVaccineName] = useState("");
-  const [selectedSuggestion, setSelectedSuggestion] = useState("");
+  const [selectedVaccines, setSelectedVaccines] = useState<string[]>([]);
   const [date, setDate] = useState("");
   const [vet, setVet] = useState("");
-  const [batch, setBatch] = useState("");
-  const [nextDue, setNextDue] = useState("");
   const [notes, setNotes] = useState("");
 
-  const handleSuggestionClick = (vaccine: string) => {
-    setSelectedSuggestion(vaccine);
-    setVaccineName(vaccine);
+  const handleVaccineToggle = (vaccine: string) => {
+    if (selectedVaccines.includes(vaccine)) {
+      setSelectedVaccines(selectedVaccines.filter(v => v !== vaccine));
+    } else {
+      setSelectedVaccines([...selectedVaccines, vaccine]);
+    }
   };
 
   const handleSave = () => {
@@ -70,34 +70,36 @@ export default function AddVaccine() {
             />
           </div>
 
-          {/* Common Vaccines */}
+          {/* Select Vaccines */}
           <div>
             <label className="block text-sm font-semibold text-foreground mb-2">
-              Common vaccines
+              Select vaccines administered
             </label>
-            <div className="flex flex-wrap gap-2 mb-3">
+            <p className="text-xs text-muted mb-3">
+              Tap to select multiple vaccines
+            </p>
+            <div className="flex flex-wrap gap-2">
               {commonVaccines.map((vaccine) => (
                 <Chip
                   key={vaccine}
-                  selected={selectedSuggestion === vaccine}
-                  onClick={() => handleSuggestionClick(vaccine)}
+                  selected={selectedVaccines.includes(vaccine)}
+                  onClick={() => handleVaccineToggle(vaccine)}
                 >
                   {vaccine}
                 </Chip>
               ))}
             </div>
+            {selectedVaccines.length > 0 && (
+              <div className="mt-3 p-3 rounded-input bg-primary/5 border border-primary/20">
+                <p className="text-xs font-semibold text-primary mb-1">
+                  Selected: {selectedVaccines.length} vaccine(s)
+                </p>
+                <p className="text-xs text-muted">
+                  {selectedVaccines.join(", ")}
+                </p>
+              </div>
+            )}
           </div>
-
-          {/* Vaccine Name */}
-          <InputField
-            label="Vaccine name"
-            placeholder="Or type custom vaccine name"
-            value={vaccineName}
-            onChange={(e) => {
-              setVaccineName(e.target.value);
-              setSelectedSuggestion("");
-            }}
-          />
 
           {/* Date Administered */}
           <InputField
@@ -113,23 +115,6 @@ export default function AddVaccine() {
             placeholder="e.g., Dr. Sarah Johnson"
             value={vet}
             onChange={(e) => setVet(e.target.value)}
-          />
-
-          {/* Batch Number */}
-          <InputField
-            label="Batch number (optional)"
-            placeholder="e.g., RA2024-456"
-            value={batch}
-            onChange={(e) => setBatch(e.target.value)}
-          />
-
-          {/* Next Due Date */}
-          <InputField
-            label="Next due date (optional)"
-            type="date"
-            value={nextDue}
-            onChange={(e) => setNextDue(e.target.value)}
-            helper="We'll remind you when it's time"
           />
 
           {/* Notes */}
@@ -151,8 +136,12 @@ export default function AddVaccine() {
           <Button variant="ghost" onClick={() => navigate(-1)}>
             Cancel
           </Button>
-          <Button className="flex-1" onClick={handleSave}>
-            Save Vaccination
+          <Button 
+            className="flex-1" 
+            onClick={handleSave}
+            disabled={selectedVaccines.length === 0 || !date || !vet}
+          >
+            Save {selectedVaccines.length > 0 ? `(${selectedVaccines.length})` : ""}
           </Button>
         </div>
       </div>
