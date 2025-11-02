@@ -102,26 +102,21 @@ export default function Index() {
     <AppLayout>
       <div className="px-gutter py-6 space-y-section">
         {/* User Section */}
-        <div className="p-4 rounded-card bg-gradient-to-br from-primary/5 via-accent/5 to-primary/5 border border-primary/10">
-          <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-full bg-gradient-to-b from-primary/20 to-primary/10 border-2 border-primary flex items-center justify-center text-3xl flex-shrink-0">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-full bg-gradient-to-b from-primary/20 to-primary/10 border-2 border-primary flex items-center justify-center text-2xl flex-shrink-0">
               {userData.avatar}
             </div>
-            <div className="flex-1 min-w-0">
-              <h2 className="text-lg font-bold mb-0.5">{userData.name}</h2>
-              <p className="text-sm text-muted">{userData.email}</p>
-              <div className="flex items-center gap-3 mt-1">
-                <span className="text-xs text-muted">📍 {userData.location}</span>
-                <span className="text-xs text-muted">• Member since {userData.memberSince}</span>
-              </div>
+            <div>
+              <h2 className="text-xl font-bold">Hello, {userData.name.split(' ')[0]}!</h2>
             </div>
-            <button
-              onClick={() => navigate("/profile")}
-              className="w-9 h-9 rounded-full border border-border bg-surface hover:bg-muted transition-colors flex items-center justify-center flex-shrink-0"
-            >
-              <UserIcon className="w-5 h-5" />
-            </button>
           </div>
+          <button
+            onClick={() => navigate("/profile")}
+            className="w-10 h-10 rounded-full border border-border bg-surface hover:bg-muted transition-colors flex items-center justify-center flex-shrink-0"
+          >
+            <UserIcon className="w-5 h-5" />
+          </button>
         </div>
 
         {/* Pets Grid */}
@@ -171,12 +166,22 @@ export default function Index() {
 
         {/* Upcoming Tasks */}
         <section>
-          <h2 className="text-xl font-bold mb-4">Upcoming tasks</h2>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-xl font-bold">Upcoming tasks</h2>
+            <button
+              onClick={() => navigate("/tasks/add")}
+              className="text-sm font-semibold text-accent flex items-center gap-1"
+            >
+              <Plus className="w-4 h-4" />
+              Add task
+            </button>
+          </div>
           <div className="space-y-3">
             {upcomingTasks.map((task) => (
               <div
                 key={task.id}
-                className="flex items-center gap-4 p-4 rounded-card bg-surface border border-border"
+                onClick={() => navigate(`/tasks/edit/${task.id}`)}
+                className="flex items-center gap-4 p-4 rounded-card bg-surface border border-border cursor-pointer hover:border-primary/50 transition-colors"
               >
                 <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-xl">
                   {task.icon}
@@ -189,7 +194,13 @@ export default function Index() {
                   <span className="text-xs text-danger font-medium">
                     {task.due}
                   </span>
-                  <button className="w-6 h-6 rounded-full border-2 border-border hover:border-success hover:bg-success/10 transition-colors">
+                  <button 
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      // Mark as complete
+                    }}
+                    className="w-6 h-6 rounded-full border-2 border-border hover:border-success hover:bg-success/10 transition-colors"
+                  >
                     <Check className="w-4 h-4 text-success opacity-0 hover:opacity-100 mx-auto" />
                   </button>
                 </div>
@@ -248,6 +259,11 @@ export default function Index() {
 
       {/* SOS Button */}
       <button
+        onClick={() => {
+          if (sosPressed) {
+            navigate("/sos");
+          }
+        }}
         onMouseDown={handleSOSPress}
         onMouseUp={handleSOSRelease}
         onMouseLeave={handleSOSRelease}

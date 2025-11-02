@@ -8,11 +8,19 @@ import AddPetStep1 from "./pages/AddPetStep1";
 import AddPetStep2 from "./pages/AddPetStep2";
 import AddPetStep3 from "./pages/AddPetStep3";
 import AddPetStep4 from "./pages/AddPetStep4";
+import AddTask from "./pages/AddTask";
+import EditTask from "./pages/EditTask";
+import AddVaccine from "./pages/AddVaccine";
+import AddMedication from "./pages/AddMedication";
+import AddVisit from "./pages/AddVisit";
 import Records from "./pages/Records";
 import Shop from "./pages/Shop";
 import Learn from "./pages/Learn";
 import ArticleDetail from "./pages/ArticleDetail";
 import PetVirtualID from "./pages/PetVirtualID";
+import SOSMap from "./pages/SOSMap";
+import BookAppointment from "./pages/BookAppointment";
+import AppointmentConfirmation from "./pages/AppointmentConfirmation";
 import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
 
@@ -30,11 +38,19 @@ const App = () => (
           <Route path="/add-pet/step-2" element={<AddPetStep2 />} />
           <Route path="/add-pet/step-3" element={<AddPetStep3 />} />
           <Route path="/add-pet/step-4" element={<AddPetStep4 />} />
+          <Route path="/tasks/add" element={<AddTask />} />
+          <Route path="/tasks/edit/:id" element={<EditTask />} />
           <Route path="/records" element={<Records />} />
+          <Route path="/records/add-vaccine" element={<AddVaccine />} />
+          <Route path="/records/add-medication" element={<AddMedication />} />
+          <Route path="/records/add-visit" element={<AddVisit />} />
           <Route path="/shop" element={<Shop />} />
           <Route path="/learn" element={<Learn />} />
           <Route path="/learn/:id" element={<ArticleDetail />} />
           <Route path="/pet-id/:id" element={<PetVirtualID />} />
+          <Route path="/sos" element={<SOSMap />} />
+          <Route path="/appointments/book/:vetId" element={<BookAppointment />} />
+          <Route path="/appointments/confirmation" element={<AppointmentConfirmation />} />
           <Route path="/profile" element={<Profile />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />

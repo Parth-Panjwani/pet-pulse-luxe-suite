@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Plus, MoreVertical, FileText } from "lucide-react";
 import { AppLayout } from "@/components/AppLayout";
 import { Button } from "@/components/ui/button-variants";
@@ -34,6 +35,7 @@ const records = [
 ];
 
 export default function Records() {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("Vaccines");
 
   return (
@@ -114,7 +116,16 @@ export default function Records() {
       </div>
 
       {/* Add Record FAB */}
-      <button className="fixed bottom-24 right-6 w-14 h-14 rounded-full bg-primary text-primary-foreground float-elevated flex items-center justify-center z-40 btn-press">
+      <button 
+        onClick={() => {
+          const route = activeTab === 'Vaccines' ? '/records/add-vaccine' 
+            : activeTab === 'Medications' ? '/records/add-medication'
+            : activeTab === 'Visits' ? '/records/add-visit'
+            : '/records/add-prescription';
+          navigate(route);
+        }}
+        className="fixed bottom-24 right-6 w-14 h-14 rounded-full bg-primary text-primary-foreground float-elevated flex items-center justify-center z-40 btn-press"
+      >
         <Plus className="w-6 h-6" />
       </button>
     </AppLayout>
