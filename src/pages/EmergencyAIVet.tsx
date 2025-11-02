@@ -16,8 +16,16 @@ export default function EmergencyAIVet() {
   const chatRef = useRef<RealtimeChat | null>(null);
 
   const handleMessage = (event: any) => {
-    console.log('Received message:', event.type);
+    console.log('Received event:', event.type, event);
     
+    // Handle AI speaking state
+    if (event.type === 'response.audio.delta') {
+      setIsSpeaking(true);
+    } else if (event.type === 'response.audio.done' || event.type === 'response.done') {
+      setIsSpeaking(false);
+    }
+    
+    // Handle transcripts
     if (event.type === 'response.audio_transcript.delta') {
       setTranscript(prev => {
         const newTranscript = [...prev];
@@ -30,10 +38,18 @@ export default function EmergencyAIVet() {
       });
     } else if (event.type === 'conversation.item.input_audio_transcription.completed') {
       setTranscript(prev => [...prev, 'You: ' + event.transcript]);
-    } else if (event.type === 'response.audio.delta') {
-      setIsSpeaking(true);
-    } else if (event.type === 'response.audio.done') {
-      setIsSpeaking(false);
+    }
+    
+    // Log all events for debugging
+    if (event.type === 'session.created') {
+      console.log('Session created successfully');
+    } else if (event.type === 'error') {
+      console.error('Realtime API error:', event);
+      toast({
+        title: "Communication Error",
+        description: "There was an issue with the AI assistant. Please try again.",
+        variant: "destructive",
+      });
     }
   };
 
@@ -128,28 +144,77 @@ export default function EmergencyAIVet() {
             </div>
           ) : (
             <div className="w-full max-w-2xl space-y-6">
-              {/* Speaking Indicator */}
-              <div className="flex items-center justify-center">
-                <div className={`w-32 h-32 rounded-full flex items-center justify-center transition-all ${
+              {/* Speaking Indicator with Enhanced Animations */}
+              <div className="flex items-center justify-center relative">
+                {/* Outer pulse rings */}
+                {isSpeaking && (
+                  <>
+                    <div className="absolute w-48 h-48 rounded-full bg-accent/10 animate-ping" />
+                    <div className="absolute w-40 h-40 rounded-full bg-accent/20 animate-pulse" />
+                  </>
+                )}
+                {!isSpeaking && (
+                  <>
+                    <div className="absolute w-48 h-48 rounded-full bg-primary/5 animate-pulse" style={{ animationDuration: '2s' }} />
+                    <div className="absolute w-40 h-40 rounded-full bg-primary/10 animate-pulse" style={{ animationDuration: '2.5s' }} />
+                  </>
+                )}
+                
+                {/* Main circle */}
+                <div className={`relative w-32 h-32 rounded-full flex items-center justify-center transition-all duration-300 ${
                   isSpeaking 
-                    ? 'bg-accent/20 animate-pulse' 
-                    : 'bg-surface'
+                    ? 'bg-accent/30 shadow-lg shadow-accent/50 scale-110' 
+                    : 'bg-primary/20 shadow-md'
                 }`}>
-                  {isSpeaking ? (
-                    <Mic className="w-16 h-16 text-accent animate-pulse" />
-                  ) : (
-                    <MicOff className="w-16 h-16 text-muted" />
+                  {/* Sound wave bars animation when speaking */}
+                  {isSpeaking && (
+                    <div className="absolute inset-0 flex items-center justify-center gap-1">
+                      <div className="w-1 bg-accent rounded-full animate-pulse" style={{ height: '40%', animationDelay: '0ms' }} />
+                      <div className="w-1 bg-accent rounded-full animate-pulse" style={{ height: '60%', animationDelay: '150ms' }} />
+                      <div className="w-1 bg-accent rounded-full animate-pulse" style={{ height: '80%', animationDelay: '300ms' }} />
+                      <div className="w-1 bg-accent rounded-full animate-pulse" style={{ height: '60%', animationDelay: '450ms' }} />
+                      <div className="w-1 bg-accent rounded-full animate-pulse" style={{ height: '40%', animationDelay: '600ms' }} />
+                    </div>
                   )}
+                  
+                  {/* Microphone icon */}
+                  <Mic className={`w-16 h-16 z-10 transition-all duration-300 ${
+                    isSpeaking 
+                      ? 'text-accent scale-110' 
+                      : 'text-primary opacity-60'
+                  }`} />
                 </div>
               </div>
 
-              {/* Status */}
-              <div className="text-center">
-                <p className="text-lg font-semibold">
-                  {isSpeaking ? "AI is speaking..." : "Listening..."}
+              {/* Status with animated text */}
+              <div className="text-center space-y-2">
+                <p className={`text-lg font-semibold transition-all duration-300 ${
+                  isSpeaking ? 'text-accent animate-pulse' : 'text-primary'
+                }`}>
+                  {isSpeaking ? (
+                    <span className="inline-flex items-center gap-2">
+                      AI Assistant is speaking
+                      <span className="inline-flex gap-1">
+                        <span className="w-1.5 h-1.5 bg-accent rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                        <span className="w-1.5 h-1.5 bg-accent rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                        <span className="w-1.5 h-1.5 bg-accent rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                      </span>
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-2">
+                      Listening to you
+                      <span className="inline-flex gap-1">
+                        <span className="w-1.5 h-1.5 bg-primary rounded-full animate-pulse" style={{ animationDelay: '0ms' }} />
+                        <span className="w-1.5 h-1.5 bg-primary rounded-full animate-pulse" style={{ animationDelay: '200ms' }} />
+                        <span className="w-1.5 h-1.5 bg-primary rounded-full animate-pulse" style={{ animationDelay: '400ms' }} />
+                      </span>
+                    </span>
+                  )}
                 </p>
                 <p className="text-sm text-muted">
-                  Describe your pet's emergency situation
+                  {isSpeaking 
+                    ? "Please wait for the AI to finish speaking" 
+                    : "Speak clearly about your pet's emergency"}
                 </p>
               </div>
 

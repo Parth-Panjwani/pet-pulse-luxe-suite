@@ -47,9 +47,43 @@ export class RealtimeChat {
 
       // Set up data channel
       this.dc = this.pc.createDataChannel("oai-events");
+      
+      let sessionConfigured = false;
+      
       this.dc.addEventListener("message", (e) => {
         const event = JSON.parse(e.data);
         console.log("Received event:", event.type);
+        
+        // Send session configuration after session is created
+        if (event.type === 'session.created' && !sessionConfigured) {
+          console.log("Session created, sending configuration...");
+          sessionConfigured = true;
+          
+          const sessionConfig = {
+            type: 'session.update',
+            session: {
+              modalities: ['text', 'audio'],
+              instructions: 'You are an Emergency Veterinary AI Assistant. Provide immediate first aid guidance, assess the situation, and recommend whether immediate vet visit is needed. Be concise and clear.',
+              voice: 'sage',
+              input_audio_format: 'pcm16',
+              output_audio_format: 'pcm16',
+              input_audio_transcription: {
+                model: 'whisper-1'
+              },
+              turn_detection: {
+                type: 'server_vad',
+                threshold: 0.5,
+                prefix_padding_ms: 300,
+                silence_duration_ms: 1000
+              },
+              temperature: 0.8
+            }
+          };
+          
+          this.dc?.send(JSON.stringify(sessionConfig));
+          console.log("Session configuration sent");
+        }
+        
         this.onMessage(event);
       });
 
