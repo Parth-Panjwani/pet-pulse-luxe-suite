@@ -50,7 +50,7 @@ export class RealtimeChat {
       
       let sessionConfigured = false;
       
-      this.dc.addEventListener("message", (e) => {
+      this.dc.addEventListener("message", async (e) => {
         const event = JSON.parse(e.data);
         console.log("Received event:", event.type);
         
@@ -63,7 +63,7 @@ export class RealtimeChat {
             type: 'session.update',
             session: {
               modalities: ['text', 'audio'],
-              instructions: 'You are an Emergency Veterinary AI Assistant. Provide immediate first aid guidance, assess the situation, and recommend whether immediate vet visit is needed. Be concise and clear.',
+              instructions: 'You are an Emergency Veterinary AI Assistant. Provide immediate first aid guidance, assess the situation, and recommend whether immediate vet visit is needed. Be concise and clear. Ask one question at a time.',
               voice: 'sage',
               input_audio_format: 'pcm16',
               output_audio_format: 'pcm16',
@@ -82,6 +82,22 @@ export class RealtimeChat {
           
           this.dc?.send(JSON.stringify(sessionConfig));
           console.log("Session configuration sent");
+
+          // Start recording ONLY after session is configured
+          this.recorder = new AudioRecorder((audioData) => {
+            if (this.dc?.readyState === 'open') {
+              this.dc.send(JSON.stringify({
+                type: 'input_audio_buffer.append',
+                audio: this.encodeAudioData(audioData)
+              }));
+            }
+          });
+          await this.recorder.start();
+          console.log("Audio recording started");
+
+          // Kick off assistant greeting so users know it's connected
+          this.dc?.send(JSON.stringify({ type: 'response.create' }));
+          console.log("Requested initial assistant response");
         }
         
         this.onMessage(event);
@@ -116,17 +132,7 @@ export class RealtimeChat {
       await this.pc.setRemoteDescription(answer);
       console.log("WebRTC connection established");
 
-      // Start recording
-      this.recorder = new AudioRecorder((audioData) => {
-        if (this.dc?.readyState === 'open') {
-          this.dc.send(JSON.stringify({
-            type: 'input_audio_buffer.append',
-            audio: this.encodeAudioData(audioData)
-          }));
-        }
-      });
-      await this.recorder.start();
-      console.log("Audio recording started");
+      // Recorder will start after session is configured (see 'session.created' handler)
 
     } catch (error) {
       console.error("Error initializing chat:", error);
