@@ -1,4 +1,0 @@
-project_id = "pkvylmfaoeqwkjoxsjrd"
-
-[functions.realtime-token]
-verify_jwt = false

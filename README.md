@@ -1,73 +1,70 @@
-# Welcome to your Lovable project
+# Pet Pulse Luxe Suite (Flutter)
 
-## Project info
+Pet Pulse Luxe Suite is a Flutter reimagining of the original concierge pet-care experience. The mobile-first app delivers a unified hub for luxury wellness routines, concierge bookings, emergency AI triage, and curated lifestyle guidance for modern pet parents.
 
-**URL**: https://lovable.dev/projects/c803a2c3-e28b-44f3-ac94-eeb560d0d474
+## Features
 
-## How can I edit this code?
+- **Home concierge hub** with next appointment overview, curated quick actions, and emergency readiness highlights.
+- **Emergency AI vet assistant** for first-aid triage, concierge escalation, and OpenAI-powered guidance (with graceful offline fallbacks).
+- **Reminders dashboard** to track medications, grooming rituals, and bespoke activities with quick creation flows.
+- **Health records vault** showcasing medications, vaccinations, and concierge notes for every pet in the household.
+- **Wellness library** filled with luxury-focused articles and interactive learning coming soon.
+- **Luxe boutique** featuring hand-picked products with concierge reservation support.
+- **Emergency network map** to coordinate transport and locate partner hospitals in critical moments.
 
-There are several ways of editing your application.
+## Getting started
 
-**Use Lovable**
+1. [Install Flutter](https://docs.flutter.dev/get-started/install) and run `flutter doctor` to ensure your environment is ready.
+2. Clone the repository and fetch dependencies:
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/c803a2c3-e28b-44f3-ac94-eeb560d0d474) and start prompting.
+   ```sh
+   git clone <your-git-url>
+   cd pet-pulse-luxe-suite
+   flutter pub get
+   ```
 
-Changes made via Lovable will be committed automatically to this repo.
+3. Launch the application on your preferred device or emulator:
 
-**Use your preferred IDE**
+   ```sh
+   flutter run
+   ```
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+The project targets Flutter 3.4+ and uses Material 3 styling by default.
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+## Configuring the emergency assistant
 
-Follow these steps:
+To enable real-time responses from OpenAI, pass your API key at runtime:
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+flutter run --dart-define=OPENAI_API_KEY=sk-your-key
 ```
 
-**Edit a file directly in GitHub**
+Alternatively, open the **Profile & settings** tab inside the app and paste your key into the emergency assistant section. Keys are stored locally on the device and never checked into source control.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+Without a key, the assistant still responds with curated emergency guidance and concierge escalation messaging.
 
-**Use GitHub Codespaces**
+## Project structure
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+```
+lib/
+├── app.dart                # Application entry and theme wiring
+├── main.dart               # Flutter bootstrap
+├── features/
+│   └── emergency/          # AI emergency assistant service and controller
+├── models/                 # Core data models (pets, reminders, shop items, etc.)
+├── navigation/             # Bottom navigation shell
+├── screens/                # Feature screens (home, reminders, records, etc.)
+├── state/                  # AppState provider with seed data and mutations
+├── theme/                  # Color and typography configuration
+└── widgets/                # Reusable UI widgets
+```
 
-## What technologies are used for this project?
+## Contributing
 
-This project is built with:
+- Follow the lint rules defined in `analysis_options.yaml`.
+- Run `flutter analyze` and `flutter test` before submitting changes.
+- Keep sensitive keys out of version control. Use `--dart-define` or runtime entry for credentials.
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+## License
 
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/c803a2c3-e28b-44f3-ac94-eeb560d0d474) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+This project is provided for demonstration purposes and does not include production credentials or third-party integrations.
